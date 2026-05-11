@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foreigner Dashboard - Foreign Trading System | FTS</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --secondary: #0f172a;
+  --bg-color: #f1f5f9;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+
+  --success: #10b981;
+  --success-bg: #d1fae5;
+  --warning: #f59e0b;
+  --warning-bg: #fef3c7;
+  --danger: #ef4444;
+  --danger-bg: #fee2e2;
+  --info: #3b82f6;
+  --info-bg: #dbeafe;
+  --purple: #8b5cf6;
+  --purple-bg: #ede9fe;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.topbar {
+  padding: 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  animation: slideDown 0.4s ease-out;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  color: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.topbar h1 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--secondary);
+}
+
+.topbar p {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.user-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary);
+  background: white;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+#appRoot {
+  padding: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.card > h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: var(--secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card > h2 i {
+  color: var(--primary);
+}
+
+.grid {
+  display: grid;
+  gap: 24px;
+}
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 1024px) {
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .topbar { padding: 16px; }
+  #appRoot { padding: 16px; }
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  font-size: 14px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+  color: var(--text-main);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+button, .btn {
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:hover, .btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+button:active, .btn:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+.btn-success { background: var(--success); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+.btn-warning { background: var(--warning); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-dark { background: var(--secondary); color: white; }
+
+.stat {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: var(--primary);
+}
+
+.stat h3 {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.stat p {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--secondary);
+}
+
+.stat .icon {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 40px;
+  color: var(--bg-color);
+  z-index: 0;
+}
+
+.stat h3, .stat p { position: relative; z-index: 1; }
+
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+th, td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #f1f5f9;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-pending { background: var(--warning-bg); color: #92400e; }
+.badge-confirmed { background: var(--info-bg); color: #1d4ed8; }
+.badge-shipped { background: var(--purple-bg); color: #5b21b6; }
+.badge-delivered { background: var(--success-bg); color: #166534; }
+.badge-paid { background: var(--success-bg); color: #166534; }
+.badge-unpaid { background: var(--danger-bg); color: #991b1b; }
+
+.nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  background: white;
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.nav button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  padding: 10px 20px;
+  border-radius: 10px;
+}
+
+.nav button.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+}
+
+.nav button:hover:not(.active) {
+  background: #f1f5f9;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Auth View Styles */
+.auth-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+}
+
+/* Toast Container */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toast {
+  background: white;
+  border-left: 5px solid var(--primary);
+  padding: 16px 20px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.toast.success { border-color: var(--success); }
+.toast.success i { color: var(--success); }
+.toast.danger { border-color: var(--danger); }
+.toast.danger i { color: var(--danger); }
+.toast.info { border-color: var(--info); }
+.toast.info i { color: var(--info); }
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+  </style>
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="app">
+    <header class="topbar" style="background-color: var(--primary); color: white;">
+      <div class="logo-area">
+        <div class="logo-icon" style="background: white; color: var(--primary);"><i class="fa-solid fa-earth-americas"></i></div>
+        <div>
+          <h1 style="color: white;">FTS Portal</h1>
+          <p style="color: rgba(255, 255, 255, 0.8);">Foreign Trading System</p>
+        </div>
+      </div>
+      <div class="topbar-actions" id="topbarActions">
+        <span id="currentUserLabel" class="user-label" style="color: var(--primary);"></span>
+        <button id="logoutBtn" class="btn btn-danger hidden"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </header>
+
+    <main id="appRoot"></main>
+    
+    <footer class="app-footer" style="text-align: center; padding: 20px; background-color: var(--primary); color: white; font-size: 14px; margin-top: auto; border-top: 1px solid rgba(0,0,0,0.05);">
+      <p>&copy; 2026 Foreign Trading System (FTS). All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+const appRoot = document.getElementById("appRoot");
+const logoutBtn = document.getElementById("logoutBtn");
+const currentUserLabel = document.getElementById("currentUserLabel");
+
+const LS = {
+  users: "fts_users",
+  products: "fts_products",
+  orders: "fts_orders",
+  session: "fts_session",
+};
+
+// Toast Utility
+function showToast(message, type = "info") {
+  const container = document.getElementById("toastContainer");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  
+  let icon = "fa-circle-info";
+  if(type === "success") icon = "fa-circle-check";
+  if(type === "danger") icon = "fa-triangle-exclamation";
+  
+  toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+
+function loadData(key, fallback) {
+  const data = localStorage.getItem(key);
+  return data ? JSON.parse(data) : fallback;
+}
+
+function saveData(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function seedData() {
+  if (!localStorage.getItem(LS.users)) {
+    saveData(LS.users, [
+      { id: 1, name: "admin", role: "admin", password: "admin123" },
+      { id: 2, name: "trader", role: "trader", password: "trader123" },
+      { id: 3, name: "foreigner", role: "foreigner", password: "foreigner123" },
+    ]);
+  } else {
+    let users = loadData(LS.users, []);
+    let changed = false;
+    users = users.map(u => {
+      if (u.name === "Trader One") { changed = true; return { ...u, name: "trader" }; }
+      if (u.name === "Foreigner One") { changed = true; return { ...u, name: "foreigner" }; }
+      if (u.name === "Admin") { changed = true; return { ...u, name: "admin" }; }
+      return u;
+    });
+    if (changed) saveData(LS.users, users);
+  }
+
+  if (!localStorage.getItem(LS.products)) {
+    saveData(LS.products, [
+      { id: 1, name: "Spices Export Pack", traderId: 2, price: 1200, stock: 20, description: "Premium spice pack for export", image: "https://placehold.co/400x300/4f46e5/ffffff?text=Spices" },
+      { id: 2, name: "Textile Bundle", traderId: 2, price: 2500, stock: 15, description: "Cotton textile bundle", image: "https://placehold.co/400x300/3b82f6/ffffff?text=Textile" },
+      { id: 3, name: "Electronics Gadgets", traderId: 2, price: 15000, stock: 10, description: "Latest gadgets box", image: "https://placehold.co/400x300/8b5cf6/ffffff?text=Electronics" },
+      { id: 4, name: "Wooden Handicrafts", traderId: 2, price: 800, stock: 50, description: "Hand carved wooden pieces", image: "https://placehold.co/400x300/f59e0b/ffffff?text=Wooden" },
+      { id: 5, name: "Organic Tea Leaves", traderId: 2, price: 400, stock: 100, description: "Fresh tea leaves", image: "https://placehold.co/400x300/10b981/ffffff?text=Tea" },
+      { id: 6, name: "Leather Jackets", traderId: 2, price: 4500, stock: 8, description: "Premium leather", image: "https://placehold.co/400x300/ef4444/ffffff?text=Leather" },
+      { id: 7, name: "Ceramic Vases", traderId: 2, price: 1200, stock: 25, description: "Hand painted vases", image: "https://placehold.co/400x300/64748b/ffffff?text=Ceramic" },
+      { id: 8, name: "Silver Jewelry", traderId: 2, price: 3500, stock: 40, description: "Sterling silver ornaments", image: "https://placehold.co/400x300/0f172a/ffffff?text=Silver" },
+      { id: 9, name: "Silk Sarees", traderId: 2, price: 8500, stock: 12, description: "Traditional silk", image: "https://placehold.co/400x300/ec4899/ffffff?text=Silk" },
+      { id: 10, name: "Bamboo Furniture", traderId: 2, price: 12000, stock: 5, description: "Eco-friendly chairs", image: "https://placehold.co/400x300/84cc16/ffffff?text=Bamboo" }
+    ]);
+  } else {
+    // Ensure 10 products and add images if missing
+    let prods = loadData(LS.products, []);
+    let changed = false;
+    prods.forEach(p => {
+      if (!p.image) {
+        p.image = `https://placehold.co/400x300/e2e8f0/1e293b?text=${encodeURIComponent(p.name)}`;
+        changed = true;
+      }
+    });
+
+    if (prods.length < 10) {
+      let added = [
+        { id: 3, name: "Electronics Gadgets", traderId: 2, price: 15000, stock: 10, description: "", image: "https://placehold.co/400x300/8b5cf6/ffffff?text=Electronics" },
+        { id: 4, name: "Wooden Handicrafts", traderId: 2, price: 800, stock: 50, description: "", image: "https://placehold.co/400x300/f59e0b/ffffff?text=Wooden" },
+        { id: 5, name: "Organic Tea Leaves", traderId: 2, price: 400, stock: 100, description: "", image: "https://placehold.co/400x300/10b981/ffffff?text=Tea" },
+        { id: 6, name: "Leather Jackets", traderId: 2, price: 4500, stock: 8, description: "", image: "https://placehold.co/400x300/ef4444/ffffff?text=Leather" },
+        { id: 7, name: "Ceramic Vases", traderId: 2, price: 1200, stock: 25, description: "", image: "https://placehold.co/400x300/64748b/ffffff?text=Ceramic" },
+        { id: 8, name: "Silver Jewelry", traderId: 2, price: 3500, stock: 40, description: "", image: "https://placehold.co/400x300/0f172a/ffffff?text=Silver" },
+        { id: 9, name: "Silk Sarees", traderId: 2, price: 8500, stock: 12, description: "", image: "https://placehold.co/400x300/ec4899/ffffff?text=Silk" },
+        { id: 10, name: "Bamboo Furniture", traderId: 2, price: 12000, stock: 5, description: "", image: "https://placehold.co/400x300/84cc16/ffffff?text=Bamboo" }
+      ];
+      let nextId = Math.max(...prods.map(p => p.id), 0) + 1;
+      added.forEach(p => {
+        if(!prods.find(e => e.name === p.name)) {
+          p.id = nextId++;
+          prods.push(p);
+          changed = true;
+        }
+      });
+    }
+    if (changed) saveData(LS.products, prods);
+  }
+
+  if (!localStorage.getItem(LS.orders)) {
+    saveData(LS.orders, []);
+  }
+}
+
+function getSession() { return loadData(LS.session, null); }
+function setSession(session) { saveData(LS.session, session); }
+function clearSession() { localStorage.removeItem(LS.session); showToast("Logged out successfully", "info"); window.location = 'index.html'; }
+
+function getUsers() { return loadData(LS.users, []); }
+function getProducts() { return loadData(LS.products, []); }
+function getOrders() { return loadData(LS.orders, []); }
+
+function setUsers(data) { saveData(LS.users, data); }
+function setProducts(data) { saveData(LS.products, data); }
+function setOrders(data) { saveData(LS.orders, data); }
+
+function uid(prefix) {
+  return prefix + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+}
+
+function money(n) {
+  return "₹" + Number(n).toLocaleString("en-IN");
+}
+
+function badgeClassStatus(status) {
+  return "badge badge-" + status.toLowerCase();
+}
+
+function statusBadge(status) {
+  let icon = "fa-clock";
+  if(status === "Confirmed") icon = "fa-check-double";
+  if(status === "Shipped") icon = "fa-truck-fast";
+  if(status === "Delivered") icon = "fa-house-circle-check";
+  return `<span class="${badgeClassStatus(status)}"><i class="fa-solid ${icon}"></i> ${status}</span>`;
+}
+
+function paymentBadge(status) {
+  return status === "Paid"
+    ? `<span class="badge badge-paid"><i class="fa-solid fa-file-invoice-dollar"></i> Paid</span>`
+    : `<span class="badge badge-unpaid"><i class="fa-solid fa-file-invoice"></i> Unpaid</span>`;
+}
+
+logoutBtn.onclick = clearSession;
+
+function foreignerView(user) {
+  const products = getProducts();
+  let orders = getOrders().filter((o) => o.buyerId === user.id && o.status !== "Delivered");
+
+  appRoot.innerHTML = `
+    <div class="nav">
+      <button class="active" data-tab="products"><i class="fa-solid fa-earth-asia"></i> Products</button>
+      <button data-tab="orders"><i class="fa-solid fa-bag-shopping"></i> My Orders</button>
+      <button data-tab="payment"><i class="fa-solid fa-file-invoice-dollar"></i> Payment</button>
+    </div>
+    <div id="foreignerContent"></div>
+  `;
+
+  const tabs = appRoot.querySelectorAll(".nav button");
+  const content = document.getElementById("foreignerContent");
+
+  function renderTab(tab) {
+    tabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    
+    // Always get fresh orders, filter out Delivered from tracking view
+    orders = getOrders().filter((o) => o.buyerId === user.id && o.status !== "Delivered");
+
+    if (tab === "products") {
+      content.innerHTML = `
+        <div style="max-width:1200px; margin:0 auto;">
+          <h2 style="margin-bottom: 24px; color: var(--secondary);"><i class="fa-solid fa-earth-asia"></i> Global Market</h2>
+          <div class="grid grid-4">
+            ${products.map(p => `
+              <div class="card" style="padding:0; overflow:hidden; border:none; box-shadow:var(--shadow-md);">
+                <img src="${p.image}" alt="${p.name}" style="width:100%; height:200px; object-fit:cover; border-bottom:1px solid #e2e8f0; display:block;" />
+                <div style="padding:20px;">
+                  <h3 style="font-size:18px; margin-bottom:8px; color:var(--text-main);">${p.name}</h3>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span style="font-size:20px; font-weight:800; color:var(--primary);">${money(p.price)}</span>
+                    <span class="badge" style="background:${p.stock > 0 ? '#d1fae5' : '#fee2e2'}; color:${p.stock > 0 ? '#059669' : '#dc2626'}; font-size:12px;">Stock: ${p.stock}</span>
+                  </div>
+                  <button class="btn btn-primary orderBtn" data-id="${p.id}" style="width:100%; padding:12px;" ${p.stock <= 0 ? 'disabled' : ''}>
+                    ${p.stock <= 0 ? 'Out of Stock' : '<i class="fa-solid fa-cart-shopping"></i> Order Now'}
+                  </button>
+                </div>
+              </div>
+            `).join("") || `<div class="card" style="grid-column: span 3; text-align:center; padding:40px; color:var(--text-muted);">No products registered yet.</div>`}
+          </div>
+        </div>
+      `;
+
+      content.querySelectorAll(".orderBtn").forEach((btn) => {
+        btn.onclick = () => {
+          const productId = Number(btn.dataset.id);
+          const products = getProducts();
+          const product = products.find((p) => p.id === productId);
+
+          if (!product) return;
+          
+          let qtyStr = prompt(`Enter quantity to order for ${product.name} (Max ${product.stock}):`, 1);
+          if (qtyStr === null) return; // User cancelled
+          
+          const qty = Number(qtyStr);
+          if (isNaN(qty) || qty <= 0) return showToast("Enter a valid quantity", "warning");
+          if (qty > product.stock) return showToast("Not enough stock available", "danger");
+
+          const allOrders = getOrders();
+          allOrders.push({
+            id: uid("ORD"),
+            productId,
+            traderId: product.traderId,
+            buyerId: user.id,
+            buyerName: user.name,
+            qty,
+            amount: product.price * qty,
+            status: "Pending",
+            paymentStatus: "Unpaid",
+          });
+
+          product.stock -= qty;
+          setProducts(products);
+          setOrders(allOrders);
+          showToast(`Successfully ordered ${qty}x ${product.name}!`, "success");
+          render();
+        };
+      });
+    }
+
+    if (tab === "orders") {
+      function getOrderCardHtml(o, p) {
+        const steps = ["Pending", "Confirmed", "Shipped", "Delivered"];
+        const curIdx = steps.indexOf(o.status);
+
+        let trackHtml = '<div style="display:flex; justify-content: space-between; align-items:center; position:relative; width: 100%; margin: 24px 0 8px 0;">';
+        trackHtml += '<div style="position:absolute; top:20px; left:20px; right:20px; height:4px; background:#e2e8f0; z-index:0; transform:translateY(-50%); border-radius:4px;"></div>';
+        
+        const progWidth = curIdx === 0 ? 0 : (curIdx / (steps.length - 1) * 100);
+        trackHtml += `<div style="position:absolute; top:20px; left:20px; width:calc(${progWidth}% - 40px); height:4px; background:var(--success); z-index:1; transform:translateY(-50%); border-radius:4px; transition: width 0.3s ease;"></div>`;
+
+        steps.forEach((st, i) => {
+          const isDone = i <= curIdx;
+          const bg = isDone ? 'var(--success)' : '#f1f5f9';
+          const color = isDone ? 'white' : 'var(--text-muted)';
+          const icon = i===3 ? 'fa-house-circle-check' : (i===2 ? 'fa-truck-fast' : (i===1 ? 'fa-box-open' : 'fa-clipboard-list'));
+          
+          trackHtml += `
+            <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px; width:60px;">
+              <div style="width:40px; height:40px; border-radius:50%; background:${bg}; color:${color}; display:flex; justify-content:center; align-items:center; font-size:16px; box-shadow: 0 0 0 4px white; border: 2px solid ${isDone ? 'var(--success)' : '#e2e8f0'};">
+                <i class="fa-solid ${icon}"></i>
+              </div>
+              <span style="font-size:12px; font-weight:600; color:${isDone ? 'var(--text-main)' : 'var(--text-muted)'}; text-align:center;">${st}</span>
+            </div>
+          `;
+        });
+        trackHtml += '</div>';
+
+        return `
+          <div class="card" style="padding:0; overflow:hidden; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px;">
+            <div style="padding: 24px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <h3 style="font-size:18px; margin-bottom:6px; color:var(--secondary);">${p ? p.name : "Unknown Product"}</h3>
+                  <p class="small" style="font-family:monospace; color:var(--text-muted); margin-bottom: 12px;">Order ID: ${o.id}</p>
+                  <div style="display:flex; gap:8px;">
+                    <span class="badge" style="background:#f8fafc; color:var(--text-main); font-size:12px;">Qty: ${o.qty}</span>
+                    <span class="badge" style="background:var(--info-bg); color:var(--info); font-size:12px;">Total: ${money(o.amount)}</span>
+                  </div>
+                </div>
+                <div>
+                  ${(o.status === "Pending" || o.status === "Shipped") ? `<button class="btn btn-success fgnDeliverBtn" data-id="${o.id}" style="border-radius:20px; padding:10px 24px;"><i class="fa-solid fa-check"></i> Mark Delivered</button>` : ''}
+                  ${o.status === "Delivered" ? `<span style="color:var(--success); font-weight:800; font-size:15px; background:var(--success-bg); padding:8px 16px; border-radius:20px;"><i class="fa-solid fa-check-double"></i> Delivered</span>` : ''}
+                  ${o.status !== "Pending" && o.status !== "Shipped" && o.status !== "Delivered" ? `<span style="color:var(--warning); font-size:14px; font-weight:700; background:var(--warning-bg); padding:8px 16px; border-radius:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Processing...</span>` : ''}
+                </div>
+              </div>
+              <hr style="border:none; border-top:1px dashed #e2e8f0; margin:20px 0;">
+              ${trackHtml}
+            </div>
+            <div style="background:#f8fafc; padding:14px 24px; font-size:13px; color:var(--text-muted); border-top:1px solid #e2e8f0; display:flex; justify-content:space-between;">
+              <span><strong>Updated:</strong> Just now</span>
+              <span style="color:var(--success); font-weight:600;"><i class="fa-solid fa-shield-halved"></i> Secure Delivery</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const orderCardsHtml = orders.map((o) => getOrderCardHtml(o, products.find((x) => x.id === o.productId))).join("");
+
+      content.innerHTML = `
+        <div style="max-width: 800px; margin: 0 auto;">
+          <h2 style="margin-bottom: 24px; color: var(--secondary);"><i class="fa-solid fa-box-open"></i> My Orders Tracking</h2>
+          ${orderCardsHtml || `<div class="card" style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-ghost" style="font-size:40px; margin-bottom:16px; opacity:0.5;"></i><br>No orders found. Buy something to start tracking!</div>`}
+        </div>
+      `;
+
+      content.querySelectorAll(".fgnDeliverBtn").forEach((btn) => {
+        btn.onclick = () => {
+          const allOrders = getOrders();
+          const idx = allOrders.findIndex((o) => o.id === btn.dataset.id);
+          allOrders[idx].status = "Delivered";
+          setOrders(allOrders);
+          showToast("Order safely delivered!", "success");
+          render();
+        };
+      });
+    }
+
+    if (tab === "payment") {
+      const pendingPayments = orders.filter(o => o.paymentStatus === "Requested");
+      
+      let paymentHtml = "";
+      if (pendingPayments.length === 0) {
+        paymentHtml = `<div class="card" style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-face-smile" style="font-size:40px; margin-bottom:16px; opacity:0.5;"></i><br>You have no pending payment requests.</div>`;
+      } else {
+        paymentHtml = pendingPayments.map(o => {
+          const p = products.find(x => x.id === o.productId);
+          return `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; border-left:4px solid #f59e0b;">
+              <div>
+                <h3 style="font-size:18px; color:var(--text-main); margin-bottom:4px;">${p ? p.name : "Product"}</h3>
+                <p class="small" style="font-family:monospace; color:var(--text-muted); margin-bottom:8px;">Order ID: ${o.id} • Qty: ${o.qty}</p>
+                <div style="font-size:24px; font-weight:800; color:var(--secondary);">${money(o.amount)}</div>
+              </div>
+              <button class="btn btn-warning fgnPayBtn" data-id="${o.id}" data-amt="${o.amount}" style="font-size:16px; padding:12px 24px; box-shadow:0 4px 12px rgba(245,158,11,0.3);"><i class="fa-solid fa-credit-card"></i> Pay Now</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      content.innerHTML = `
+        <div style="max-width: 800px; margin: 0 auto;">
+          <h2 style="margin-bottom: 24px; color: var(--secondary);"><i class="fa-solid fa-file-invoice-dollar"></i> Pending Payment Requests</h2>
+          ${paymentHtml}
+        </div>
+      `;
+
+      content.querySelectorAll(".fgnPayBtn").forEach((btn) => {
+        btn.onclick = () => {
+          const expectedAmt = Number(btn.dataset.amt);
+          const enteredAmt = prompt(`Please enter the exact amount to pay (₹${expectedAmt}):`);
+          
+          if (enteredAmt === null) return;
+          if (Number(enteredAmt) !== expectedAmt) {
+            return showToast("Incorrect amount entered. Payment failed.", "danger");
+          }
+          
+          const allOrders = getOrders();
+          const idx = allOrders.findIndex((o) => o.id === btn.dataset.id);
+          allOrders[idx].paymentStatus = "Paid";
+          setOrders(allOrders);
+          showToast("Payment Successful!", "success");
+          render();
+        };
+      });
+    }
+  }
+
+  tabs.forEach((btn) => (btn.onclick = () => renderTab(btn.dataset.tab)));
+  renderTab("products");
+}
+
+window.onload = () => {
+  const session = getSession();
+  if (!session || session.role !== 'foreigner') {
+    window.location = 'index.html';
+    return;
+  }
+  currentUserLabel.innerHTML = `<i class="fa-solid fa-user-circle"></i>  ${session.name} <span style="opacity:0.7; font-weight:normal; font-size:12px;">(${session.role})</span>`;
+  logoutBtn.classList.remove("hidden");
+  foreignerView(session);
+};
+  </script>
+</body>
+</html>
